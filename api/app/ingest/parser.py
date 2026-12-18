@@ -14,38 +14,57 @@ class Symbol:
     start: int
     end: int
 
-
 class SymbolVisitor(ast.NodeVisitor):
-    def __init__(self):
-        self.scope: list[str] = []
-        self.symbols: list[Symbol] = []
 
-    def record(self, node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
-        # Include decorators in the span so later citations show the whole definition.
-        start = node.decorator_list[0].lineno if node.decorator_list else node.lineno
+    def __init__(self):
+        self.symbols: list[Symbol] = []
+        self.scope: list[str] = []
+
+    def record(self, node, kind: str) -> None:
         self.scope.append(node.name)
-        self.symbols.append(Symbol(
-            name=".".join(self.scope),
-            kind="class" if isinstance(node, ast.ClassDef) else "function",
-            start=start,
-            end=node.end_lineno or node.lineno,
-        ))
+
+        self.symbols.append(
+            Symbol(
+                name=".".join(self.scope),
+                kind=kind,
+                start=node.lineno,
+                end=node.end_lineno or node.lineno
+            )
+        )
+
         self.generic_visit(node)
         self.scope.pop()
 
-    visit_ClassDef = record
-    visit_FunctionDef = record
-    visit_AsyncFunctionDef = record
+    def visit_ClassDef(self, node):
+        self.record(node, "class")
+
+    def visit_FunctionDef(self, node):
+        self.record(node, "function")
+
+    def visit_AsyncFunctionDef(self, node):
+        self.record(node, "async_function")
+
+def parse_python(source: str, filename: str = "<unknown>") -> list[Symbol]:
+    tree = ast.parse(source, filename=filename)
+
+    visitor = SymbolVisitor()
+    visitor.visit(tree)
+
+    return visitor.symbols
 
 
 def parse_file(path: Path) -> list[Symbol]:
     with tokenize.open(path) as source:
-        tree = ast.parse(source.read(), filename=str(path))
-    visitor = SymbolVisitor()
-    visitor.visit(tree)
-    return visitor.symbols
+        return parse_python(source.read(), filename=str(path))
 
+def test_empty_file():
+    source = ""
 
+    symbols = parse_python(source)
+
+    assert symbols == []
+
+    
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("path", type=Path)

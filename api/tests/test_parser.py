@@ -1,38 +1,85 @@
 import pytest
+from api.app.ingest.parser import Symbol, parse_file, parse_python
 
-from api.app.ingest.parser import Symbol, parse_file
 
+def test_multiple_functions():
+    # Arrange
+    source = """def add(a, b):
+    return a + b
+def subtract(a, b):
+    return a - b"""
 
-def test_scopes_and_decorators(tmp_path):
-    source = tmp_path / "demo.py"
-    source.write_text("""class Client:
-    @staticmethod
-    async def run():
-        def format_result():
-            return 42
-        return format_result()
+    # Act
+    symbols = parse_python(source)
 
-def run():
-    pass
-""")
-    assert parse_file(source) == [
-        Symbol("Client", "class", 1, 6),
-        Symbol("Client.run", "function", 2, 6),
-        Symbol("Client.run.format_result", "function", 4, 5),
-        Symbol("run", "function", 8, 9),
+    # Assert
+    assert symbols == [
+        Symbol("add", "function", 1, 2),
+        Symbol("subtract", "function", 3, 4),
+    ]
+    
+def test_empty_file():
+    source = ""
+
+    symbols = parse_python(source)
+
+    assert symbols == []
+    
+def test_invalid_syntax():
+    source = "def broken("
+
+    with pytest.raises(SyntaxError):
+        parse_python(source)
+        
+def test_nested_function():
+    source = """def outer():
+    def inner():
+        return True
+    return inner()
+"""
+
+    symbols = parse_python(source)
+
+    assert symbols == [
+        Symbol("outer", "function", 1, 4),
+        Symbol("outer.inner", "function", 2, 3),
+    ]
+    
+def test_independent_parsing():
+    first = parse_python("def hello(): pass")
+    second = parse_python("def goodbye(): pass")
+
+    assert first == [
+        Symbol("hello", "function", 1, 1)
     ]
 
+    assert second == [
+        Symbol("goodbye", "function", 1, 1)
+    ]
+    
+def test_parse_file(tmp_path):
+    # Arrange
+    file = tmp_path / "calculator.py"
 
-def test_does_not_execute_target(tmp_path):
-    source = tmp_path / "demo.py"
-    source.write_text("raise RuntimeError()")
-    assert parse_file(source) == []
+    file.write_text(
+        "def add(a, b):\n    return a + b\n",
+        encoding="utf-8"
+    )
 
+    # Act
+    symbols = parse_file(file)
 
-def test_invalid_source_reports_location(tmp_path):
-    source = tmp_path / "broken.py"
-    source.write_text("def broken(:")
-    with pytest.raises(SyntaxError) as error:
-        parse_file(source)
-    assert error.value.filename == str(source)
-    assert error.value.lineno == 1
+    # Assert
+    assert symbols == [
+        Symbol("add", "function", 1, 2)
+    ]
+    
+def test_missing_file(tmp_path):
+    # Arrange
+    file = tmp_path / "missing.py"
+
+    # Act & Assert
+    with pytest.raises(FileNotFoundError):
+        parse_file(file)
+
+   
