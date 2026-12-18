@@ -21,6 +21,7 @@ class SymbolVisitor(ast.NodeVisitor):
         self.scope: list[str] = []
 
     def record(self, node, kind: str) -> None:
+        # Build qualified names for nested definitions.
         self.scope.append(node.name)
 
         self.symbols.append(
@@ -32,6 +33,7 @@ class SymbolVisitor(ast.NodeVisitor):
             )
         )
 
+        # Include definitions nested inside this class or function.
         self.generic_visit(node)
         self.scope.pop()
 
@@ -54,6 +56,7 @@ def parse_python(source: str, filename: str = "<unknown>") -> list[Symbol]:
 
 
 def parse_file(path: Path) -> list[Symbol]:
+    # Honor any encoding declaration in the source file.
     with tokenize.open(path) as source:
         return parse_python(source.read(), filename=str(path))
 

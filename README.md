@@ -1,42 +1,50 @@
-# SearMe
+<p align="center">
+  <img src="assets/SearMe.svg" alt="SearMe logo" width="420">
+</p>
 
-**You built it. Now defend it.**
+> You built it. Now defend it.
 
-SearMe is an open-source technical interview project in development. The goal is to ask questions about your GitHub repository, check your answers against the code, and show the evidence behind each follow-up.
+SearMe is an open-source, AI-powered technical interview platform that helps developers prepare for interviews using their own GitHub repositories.
 
-## Day 1 — find the code behind a question
+## Why SearMe?
 
-This first milestone is a Python command-line parser. It lists classes, functions, methods and nested definitions with inclusive line ranges. It works offline without model credentials. The web app, GitHub importer and AI interviewer are planned.
+You can practice hundreds of coding problems and still struggle to explain a project you've built.
 
-From the extracted project folder, use Python 3.12:
+Why did you choose that architecture? How does your authentication work? What happens when your database becomes unavailable? What would you change if your application had a million users?
 
-~~~sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-python -m api.app.ingest.parser examples/cart.py
-python -m pytest -q
-~~~
+SearMe is designed to help developers answer these questions by turning their own projects into personalized technical interviews.
 
-Open examples/cart.py beside the output. Look at Cart.total. What happens if the discount is greater than the subtotal? What if the discount is negative? Which line proves each answer?
+## How It Works
 
-## How it works
+1. **Connect a repository** — Provide a GitHub repository URL.
+2. **Analyze the codebase** — SearMe examines the project's structure, implementation, and technical decisions.
+3. **Start an interview** — Answer questions tailored to your actual code.
+4. **Defend your decisions** — Respond to adaptive follow-up questions based on your answers.
+5. **Receive feedback** — Review your answers alongside relevant source code, identified knowledge gaps, and areas for improvement.
 
-Read api/app/ingest/parser.py starting at parse_file. Python's ast.parse turns source text into an abstract syntax tree. SymbolVisitor walks the tree, keeping track of the current class or function. That lets it distinguish Cart.total from another class's total method. Line numbers start at 1 and include decorators. The target code is never imported. For this local prototype, use small files you trust.
+## Core Features
 
-## Next exercise
+- Repository-aware technical interviews
+- Adaptive follow-up questions
+- Code-grounded answer verification
+- Source code citations with file paths and line numbers
+- Personalized interview feedback
+- Interview performance reports
 
-Add a function that returns the exact source for one symbol. If a symbol spans lines 9–11, the corresponding Python list slice is lines[8:11]. Test a decorated method and a nested function. This will let the interviewer show the actual lines behind a question.
+## Project Vision
 
-## Roadmap
+SearMe aims to bridge the gap between building software and understanding it.
 
-1. Index public Python repos at a fixed commit and keep source references stable.
-2. Compare keyword and vector retrieval using manually labeled examples.
-3. Verify claims, ask follow-ups and give one 0–5 score per question.
-4. Build a FastAPI backend, web interview and MCP integration.
-5. Measure citation support, grading agreement, latency and cost.
-6. Publish a sample interview, benchmarks and a reproducible setup.
+As AI-assisted development becomes increasingly common, the ability to explain, evaluate, and defend engineering decisions remains essential.
 
-## License
+SearMe helps developers identify what they understand, what they overlooked, and what they need to learn before their next technical interview.
 
-MIT. Use fictional data in examples and keep credentials out of commits.
+## Project Status
+
+🚧 Currently under active development.
+
+The features described above represent the intended functionality of the project.
+
+## Author
+
+Built by [Zwe Htet](https://github.com/markzwe).
