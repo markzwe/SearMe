@@ -1,10 +1,10 @@
-<p align="center">
+<p align="center" style="background-color: white;">
   <img src="assets/SearMe.svg" alt="SearMe logo" width="420">
 </p>
 
 > You built it. Now defend it.
 
-SearMe is an open-source, AI-powered technical interview platform that helps developers prepare for interviews using their own GitHub repositories.
+SearMe is an AI-powered technical interview platform that transforms your GitHub repositories into personalized technical interviews.
 
 ## Why SearMe?
 
@@ -48,3 +48,10 @@ The features described above represent the intended functionality of the project
 ## Author
 
 Built by [Zwe Htet](https://github.com/markzwe).
+
+## License
+
+Copyright © 2026 Zwe Htet. All rights reserved.
+
+SearMe is proprietary software. Unauthorized copying, modification,
+distribution, or commercial use is prohibited.
