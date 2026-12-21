@@ -5,7 +5,7 @@ from api.app.ingest.github import (
 )
 
 from api.app.ingest.parser import parse_python
-
+from api.app.ingest.chunker import create_chunks
 
 def ingest_repository(url: str) -> None:
     # Retrieve repository metadata
@@ -32,11 +32,15 @@ def ingest_repository(url: str) -> None:
 
         print(f"\nFile: {file.path}")
 
-        for symbol in symbols:
-            print(
-                f"  {symbol.kind}: {symbol.name} "
-                f"({symbol.start}-{symbol.end})"
-            )
+        chunks = create_chunks(file.path, source, symbols)
+
+    for chunk in chunks:
+        print(f"\nName: {chunk.name}")
+        print(f"Type: {chunk.kind}")
+        print(f"Lines: {chunk.start}-{chunk.end}")
+        print(f"File: {chunk.file_path}")
+        print(chunk.content)
+        print("-" * 50)
 
 
 if __name__ == "__main__":
