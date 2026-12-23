@@ -15,6 +15,50 @@ class CodeChunk:
 def extract_source(lines: list[str], symbol: Symbol) -> str:
     return "\n".join(lines[symbol.start - 1: symbol.end])
 
+def split_chunk(
+    chunk: CodeChunk,
+    max_lines: int = MAX_CHUNK_LINES,
+    overlap: int = CHUNK_OVERLAP
+) -> list[CodeChunk]:
+    """Split oversized chunks while preserving source line numbers."""
+
+    if max_lines <= 0:
+        raise ValueError("max_lines must be positive")
+
+    if overlap < 0 or overlap >= max_lines:
+        raise ValueError("overlap must be between 0 and max_lines - 1")
+
+    lines = chunk.content.splitlines()
+
+    if len(lines) <= max_lines:
+        return [chunk]
+
+    chunks: list[CodeChunk] = []
+    start = 0
+
+    while start < len(lines):
+        end = min(start + max_lines, len(lines))
+
+        content = "\n".join(lines[start:end])
+
+        chunks.append(
+            CodeChunk(
+                file_path=chunk.file_path,
+                name=chunk.name,
+                kind=chunk.kind,
+                start=chunk.start + start,
+                end=chunk.start + end - 1,
+                content=content
+            )
+        )
+
+        if end == len(lines):
+            break
+
+        start = end - overlap
+
+    return chunks
+
 def contains_symbol(parent: Symbol, child: Symbol) -> bool:
     """Determine whether a symbol is nested inside another symbol."""
 
@@ -65,7 +109,7 @@ def create_chunks(
         )
 
         # Append the chunk to our list
-        chunks.append(chunk)
+        chunks.extend(split_chunk(chunk))
 
     return chunks
 
